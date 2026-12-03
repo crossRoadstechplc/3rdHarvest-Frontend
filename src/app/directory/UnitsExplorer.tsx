@@ -281,13 +281,13 @@ function MapCard({
         {onExpand && (
           <button
             onClick={onExpand}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-medium text-forest hover:bg-muted"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-3 py-1.5 text-sm font-medium text-forest hover:bg-muted"
           >
             <Maximize2 className="size-3.5" /> Full view
           </button>
         )}
       </div>
-      <div className={cn("relative", large ? "h-[62vh] min-h-[420px] lg:h-[40rem]" : "h-[26rem] lg:h-[32rem]")}>
+      <div className={cn("relative", large ? "h-[62vh] min-h-[420px] lg:h-[40rem]" : "h-[20rem] sm:h-[26rem] lg:h-[32rem]")}>
         <UnitsMap units={units} selected={selected} onSelect={onSelect} focus={focus} area={area} compact={!large} />
       </div>
     </div>

@@ -34,6 +34,9 @@ export default function UnitsMap({
       zoomDelta={0.5}
       maxZoom={16}
       scrollWheelZoom={false}
+      // On phones, one-finger drags on the small overview maps would trap page scrolling;
+      // panning stays available in the full view.
+      dragging={!(compact && window.matchMedia("(pointer: coarse)").matches)}
       preferCanvas
       className="h-full w-full"
     >

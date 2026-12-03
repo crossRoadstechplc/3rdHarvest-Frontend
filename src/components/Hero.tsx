@@ -43,7 +43,7 @@ export const Hero = () => {
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-deep/95 via-forest-deep/65 to-forest-deep/35 md:bg-gradient-to-r md:from-forest-deep/90 md:via-forest-deep/55 md:to-forest-deep/10" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-56 bg-gradient-to-t from-forest-deep/90 to-transparent" />
 
-      <div className="container-bloom flex flex-1 items-center pb-16 pt-32">
+      <div className="container-bloom flex flex-1 items-center pb-10 pt-24 md:pb-16 md:pt-32">
         <div className="max-w-2xl">
           <h1
             className="animate-rise text-[2.6rem] font-semibold leading-[1.04] sm:text-6xl lg:text-7xl"
@@ -52,13 +52,13 @@ export const Hero = () => {
             Empowering Women to Transform Ethiopia’s Coffee Future.
           </h1>
           <p
-            className="animate-rise mt-7 max-w-xl text-lg leading-relaxed text-white/80 md:text-xl"
+            className="animate-rise mt-5 max-w-xl text-lg md:mt-7 leading-relaxed text-white/80 md:text-xl"
             style={{ animationDelay: "0.2s" }}
           >
             Through solar-powered coffee processing, clean energy, and hands-on training, Project BLOOM enables young
             women to earn more, work safely, and lead thriving rural enterprises.
           </p>
-          <div className="animate-rise mt-10 flex flex-wrap gap-3" style={{ animationDelay: "0.3s" }}>
+          <div className="animate-rise mt-8 flex flex-wrap gap-3 md:mt-10" style={{ animationDelay: "0.3s" }}>
             <Link
               href="#about"
               className="group inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 font-semibold text-coffee transition-colors hover:bg-[#e0b96c]"
