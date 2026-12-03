@@ -41,7 +41,7 @@ export const Story = () => {
                 <Quote className="w-12 h-12 text-bloomGold mb-4 opacity-50" />
                 <p className="text-lg text-foreground leading-relaxed italic mb-6">
                   “Before BLOOM, I spent 6–7 hours a day manually pulping coffee cherries. 
-                  My hands hurt, my back ached, and I still couldn't reach market quality. 
+                  My hands hurt, my back ached, and I still couldn’t reach market quality. 
                   I often had to choose between farm work and helping my children with homework.”
                 </p>
               </div>
@@ -74,7 +74,7 @@ export const Story = () => {
                   “Now I process coffee in under 2 hours. Buyers come directly to me 
                   because the quality is high. I tripled my income and sent my eldest daughter 
                   to secondary school. Other women ask me to train them. I’m no longer just 
-                  a farmer's wife. I’m a leader and a businesswoman.”
+                  a farmer’s wife. I’m a leader and a businesswoman.”
                 </p>
               </div>
             </div>

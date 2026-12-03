@@ -1,56 +1,39 @@
-import { Target, Eye } from "lucide-react";
+import { Eye, Target } from "lucide-react";
+
+const items = [
+  {
+    icon: Target,
+    title: "Our Mission",
+    body: "To equip young women and youth in coffee-growing regions with the clean energy, modern mechanized processing equipment, and practical skills needed to increase their income, reduce daily labor burdens in collecting firewood, and become leaders in a more equitable, sustainable coffee value chain.",
+  },
+  {
+    icon: Eye,
+    title: "Our Vision",
+    body: "A future where young women and youth in the coffee sector are recognized as skilled entrepreneurs, leading modern, energy-efficient processing enterprises, earning fair and stable incomes, and shaping resilient communities that produce exceptional, sustainable coffee.",
+  },
+];
 
 export const Mission = () => {
   return (
-    <section id="mission" className="bg-background relative overflow-hidden">
-      {/* Top Accent Line */}
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-bloomGold to-transparent opacity-30" />
-      <div className="absolute top-20 right-20 w-72 h-72 bg-bloomGold/5 rounded-full blur-3xl" />
-
-      <div className="max-w-6xl mx-auto relative z-10">
-        <h2 className="section-title">Mission & Vision</h2>
-
-        <div className="grid md:grid-cols-2 gap-12 mt-16">
-          
-          {/* Mission */}
-          <div className="bloom-card border-l-4 border-bloomGold relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-40 h-40 bg-bloomGold/5 rounded-full blur-2xl group-hover:bg-bloomGold/10 transition-colors duration-500" />
-            
-            <div className="flex-col md:flex lg:flex items-start gap-4 relative z-10">
-              <div className="w-16 h-16 bg-gradient-to-br from-bloomGold to-bloomGold/70 rounded-2xl 
-                flex items-center justify-center flex-shrink-0 
-                group-hover:scale-110 group-hover:rotate-6 transition-all duration-300 shadow-lg">
-                <Target className="w-8 h-8 text-bloomDarkCoffee" />
+    <section id="mission" className="relative overflow-hidden bg-forest text-white">
+      <div className="grain absolute inset-0 opacity-60" aria-hidden />
+      <div className="absolute -left-32 top-0 size-[28rem] rounded-full bg-leaf/25 blur-3xl" aria-hidden />
+      <div className="container-bloom section-pad relative">
+        <div className="grid gap-12 md:grid-cols-2 md:gap-16">
+          {items.map((it) => {
+            const Icon = it.icon;
+            return (
+              <div key={it.title} className="border-t border-white/15 pt-8">
+                <div className="flex items-center gap-3">
+                  <div className="icon-tile bg-gold/15 text-gold">
+                    <Icon className="size-6" />
+                  </div>
+                  <h2 className="text-3xl font-semibold">{it.title}</h2>
+                </div>
+                <p className="mt-6 font-serif text-xl leading-relaxed text-white/85 md:text-[1.4rem]">{it.body}</p>
               </div>
-
-              <div>
-                <h3 className="text-2xl font-bold mb-4 text-bloomGreen">Our Mission</h3>
-                <p className="text-foreground leading-relaxed text-lg">
-                  To equip young women and youth in coffee-growing regions with the clean energy, modern mechanized processing equipment, and practical skills needed to increase their income, reduce daily labor burdens in collecting firewood, and become leaders in a more equitable, sustainable coffee value chain.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Vision */}
-          <div className="bloom-card border-l-4 border-bloomGreen relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-40 h-40 bg-bloomGreen/5 rounded-full blur-2xl group-hover:bg-bloomGreen/10 transition-colors duration-500" />
-
-            <div className="flex-col md:flex lg:flex items-start gap-4 relative z-10">
-              <div className="w-16 h-16 bg-gradient-to-br from-bloomGreen to-bloomGreen/70 rounded-2xl 
-                flex items-center justify-center flex-shrink-0 
-                group-hover:scale-110 group-hover:rotate-6 transition-all duration-300 shadow-lg">
-                <Eye className="w-8 h-8 text-bloomBeige" />
-              </div>
-
-              <div>
-                <h3 className="text-2xl font-bold mb-4 text-bloomGreen">Our Vision</h3>
-                <p className="text-foreground leading-relaxed text-lg">
-                 A future where young women and youth in the coffee sector are recognized as skilled entrepreneurs, leading modern, energy-efficient processing enterprises, earning fair and stable incomes, and shaping resilient communities that produce exceptional, sustainable coffee.</p>
-              </div>
-            </div>
-          </div>
-
+            );
+          })}
         </div>
       </div>
     </section>

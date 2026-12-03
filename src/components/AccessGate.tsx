@@ -1,3 +1,5 @@
+"use client";
+
 import { ReactNode, useEffect, useState } from "react";
 
 const ACCESS_KEY = "bloom-access-until";
@@ -12,6 +14,8 @@ type AccessGateProps = {
 export const AccessGate = ({ children }: AccessGateProps) => {
   const [allowed, setAllowed] = useState<boolean | null>(null);
 
+  // Reads window/sessionStorage, which only exist after mount, so state is set here on purpose.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const now = Date.now();
     const url = new URL(window.location.href);
@@ -55,6 +59,7 @@ export const AccessGate = ({ children }: AccessGateProps) => {
     // 4. No access
     setAllowed(false);
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   if (allowed === null) {
     return (

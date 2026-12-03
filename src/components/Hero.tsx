@@ -1,130 +1,91 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
-import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowRight, Map } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const images = ["/hero0.webp", "/hero2.webp", "/hero3.webp", "/hero4.webp"];
+
+const stats = [
+  { value: "1,500", label: "young women" },
+  { value: "500", label: "Bloom Teams & Units" },
+  { value: "2", label: "weredas in Sheka Zone" },
+];
 
 export const Hero = () => {
-  const images = [
-    "/hero0.webp",
-    "/hero2.webp",
-    "/hero3.webp",
-    "/hero4.webp",
-  ];
-
   const [current, setCurrent] = useState(0);
-  const [fade, setFade] = useState(true);
 
-  const [typeText, setTypeText] = useState("");
-  const fullText = "Empowering Women to Transform Ethiopia’s Coffee Future.";
-  const typeStarted = useRef(false);
-
-  /** ----------------------------------------
-   *   FIXED TYPEWRITER — runs once only
-   * ----------------------------------------
-   */
   useEffect(() => {
-    if (typeStarted.current) return; // Prevent repeats on re-render
-    typeStarted.current = true;
-
-    let i = 0;
-    const speed = 55;
-
-    const typeInterval = setInterval(() => {
-      if (i < fullText.length) {
-        setTypeText(fullText.slice(0, i + 1));
-        i++;
-      } else {
-        clearInterval(typeInterval);
-      }
-    }, speed);
-
-    return () => clearInterval(typeInterval);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setCurrent((c) => (c + 1) % images.length), 6500);
+    return () => clearInterval(t);
   }, []);
 
-
-  /** ----------------------------------------
-   *   CAROUSEL: Smooth Fade Animation
-   * ----------------------------------------
-   */
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setFade(false); // Fade out
-      setTimeout(() => {
-        setCurrent((prev) => (prev + 1) % images.length);
-        setFade(true); // Fade in
-      }, 600); // fade-out duration
-    }, 6000);
-
-    return () => clearInterval(interval);
-  }, [images.length]);
-
-
-  const scrollToAbout = () => {
-    document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
-  };
-
   return (
-    <section
-      id="hero"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden px-6 py-0"
-    >
-      {/* BACKGROUND + FADE */}
-      <div className="absolute inset-0 z-0">
-        <img
-          src={images[current]}
-          alt="Ethiopian highland women coffee communities"
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-[1200ms] ${
-            fade ? "opacity-100" : "opacity-0"
-          }`}
-          style={{ filter: "brightness(1.15) saturate(1.2)" }}
+    <section id="hero" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-forest-deep text-white">
+      {/* Crossfading photos */}
+      {images.map((src, i) => (
+        <Image
+          key={src}
+          src={src}
+          alt={i === 0 ? "Women drying coffee on raised beds in Ethiopia's coffee highlands" : ""}
+          fill
+          priority={i === 0}
+          sizes="100vw"
+          className={cn(
+            "-z-20 object-cover transition-opacity duration-[1600ms] ease-in-out",
+            i === current ? "opacity-100" : "opacity-0",
+          )}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/10 to-black/40" />
-      </div>
+      ))}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-deep/95 via-forest-deep/65 to-forest-deep/35 md:bg-gradient-to-r md:from-forest-deep/90 md:via-forest-deep/55 md:to-forest-deep/10" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-56 bg-gradient-to-t from-forest-deep/90 to-transparent" />
 
-      {/* DESKTOP TEXT BLOCK */}
-      <div className="hidden md:flex relative z-10 max-w-5xl w-full mt-10 md:flex-row items-center md:items-start gap-12 animate-fade-in">
-        <div className="backdrop-blur-sm bg-black/50 p-10 rounded-3xl shadow-2xl border border-white/30 max-w-xl">
+      <div className="container-bloom flex flex-1 items-center pb-16 pt-32">
+        <div className="max-w-2xl">
           <h1
-            className="text-3xl md:text-4xl font-serif font-bold !text-white leading-snug drop-shadow animate-fade-in"
-            style={{ animationDelay: "0.15s" }}
+            className="animate-rise text-[2.6rem] font-semibold leading-[1.04] sm:text-6xl lg:text-7xl"
+            style={{ animationDelay: "0.1s" }}
           >
             Empowering Women to Transform Ethiopia’s Coffee Future.
           </h1>
-
           <p
-            className="text-white/90 text-base md:text-lg leading-relaxed my-6 animate-fade-in drop-shadow"
-            style={{ animationDelay: "0.3s" }}
+            className="animate-rise mt-7 max-w-xl text-lg leading-relaxed text-white/80 md:text-xl"
+            style={{ animationDelay: "0.2s" }}
           >
-            Through solar-powered coffee processing, clean energy, and hands-on training, Project BLOOM enables young women to earn more, work safely, and lead thriving rural enterprises.
+            Through solar-powered coffee processing, clean energy, and hands-on training, Project BLOOM enables young
+            women to earn more, work safely, and lead thriving rural enterprises.
           </p>
-
-          <Button
-            onClick={scrollToAbout}
-            size="lg"
-            className="cursor-pointer bg-white text-black font-semibold text-lg px-16 py-6 rounded-full shadow-xl animate-fade-in hover:scale-105 transition-transform"
-            style={{ animationDelay: "0.45s" }}
-          >
-            Learn More
-            <ArrowRight className="ml-2 w-5 h-5" />
-          </Button>
+          <div className="animate-rise mt-10 flex flex-wrap gap-3" style={{ animationDelay: "0.3s" }}>
+            <Link
+              href="#about"
+              className="group inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 font-semibold text-coffee transition-colors hover:bg-[#e0b96c]"
+            >
+              Learn more
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+            <Link
+              href="/directory"
+              className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-7 py-3.5 font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+            >
+              <Map className="size-4" />
+              See the Bloom Units
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* MOBILE TYPEWRITER TEXT */}
-      <div className="md:hidden relative z-10 flex flex-col items-center text-center px-4 animate-fade-in">
-        
-        {/* MOBILE GLASS PANEL */}
-        <div className="backdrop-blur-sm bg-black/40 py-6 px-8 mt-60 rounded-3xl shadow-2xl border border-white/20">
-          <h1 className="text-2xl font-serif font-bold !text-white drop-shadow-lg leading-snug">
-            {typeText}
-          </h1>
-        </div>
-
-        {/* Scroll Indicator */}
-        <div className="mt-50 animate-bounce">
-          <div className="w-8 h-14 border-2 border-white/80 rounded-full flex items-start justify-center">
-            <div className="w-1.5 h-4 bg-white rounded-full" />
-          </div>
+      {/* Stat strip */}
+      <div className="border-t border-white/15 bg-forest-deep/40 backdrop-blur-md">
+        <div className="container-bloom grid grid-cols-3 divide-x divide-white/15">
+          {stats.map((s) => (
+            <div key={s.label} className="py-5 pr-4 first:pl-0 [&:not(:first-child)]:pl-4 md:py-7 md:[&:not(:first-child)]:pl-8">
+              <p className="font-serif text-2xl font-semibold md:text-4xl">{s.value}</p>
+              <p className="mt-1 text-xs text-white/65 md:text-sm">{s.label}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

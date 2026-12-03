@@ -1,0 +1,181 @@
+// Project BLOOM database schema
+//
+// Two Postgres schemas, mirroring the programme's two lists:
+//   registry   – the original 1,500 registered participants
+//   enterprise – "Enterprise Formation": 500 Bloom Enterprises of 3 women,
+//                each with one Bloom Unit, built from the registry list
+//
+// Rules Prisma can't express (format checks, same-wereda trigger,
+// "installed needs GPS", the team_records view) live as raw SQL at the end of
+// prisma/migrations/*_init/migration.sql.
+//
+// This database holds personal data (Fayda IDs, phone numbers). Never seed
+// real people into git, and never expose these tables on public pages.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["registry", "enterprise"]
+}
+
+// ---------------------------------------------------------------------------
+// Shared lookup: Tello and Anderacha
+// ---------------------------------------------------------------------------
+model Wereda {
+  id     Int     @id @db.SmallInt
+  name   String  @unique
+  zone   String?
+  region String?
+
+  participants Participant[]
+  enterprises  Enterprise[]
+
+  @@map("weredas")
+  @@schema("registry")
+}
+
+enum ParticipantStatus {
+  registered
+  grouped
+  withdrawn
+
+  @@map("participant_status")
+  @@schema("registry")
+}
+
+// ---------------------------------------------------------------------------
+// REGISTRY: participants (the original 1,500)
+// ---------------------------------------------------------------------------
+model Participant {
+  id              Int               @id @default(autoincrement())
+  participantCode String            @unique @map("participant_code") // e.g. BLM-P-0001
+  firstName       String            @map("first_name")
+  fatherName      String            @map("father_name")
+  grandfatherName String?           @map("grandfather_name")
+  faydaId         String?           @unique @map("fayda_id") // 16-digit Fayda FAN (card front)
+  phone           String? // +2519XXXXXXXX / +2517XXXXXXXX
+  householdSize   Int?              @map("household_size") @db.SmallInt
+  dateOfBirth     DateTime?         @map("date_of_birth") @db.Date
+  weredaId        Int               @map("wereda_id") @db.SmallInt
+  kebele          String?
+  status          ParticipantStatus @default(registered)
+  registeredAt    DateTime          @default(now()) @map("registered_at") @db.Timestamptz
+  updatedAt       DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  wereda     Wereda  @relation(fields: [weredaId], references: [id])
+  membership Member?
+
+  @@index([weredaId])
+  @@index([status])
+  @@map("participants")
+  @@schema("registry")
+}
+
+// ---------------------------------------------------------------------------
+// ENTERPRISE FORMATION
+// ---------------------------------------------------------------------------
+enum EnterpriseStatus {
+  forming
+  formed
+  operational
+  inactive
+
+  @@map("enterprise_status")
+  @@schema("enterprise")
+}
+
+enum MemberRole {
+  coordinator
+  lead_technician
+  technician
+
+  @@map("member_role")
+  @@schema("enterprise")
+}
+
+enum UnitStatus {
+  pending
+  installed
+  operational
+  faulty
+  decommissioned
+
+  @@map("unit_status")
+  @@schema("enterprise")
+}
+
+/// One Bloom group of 3 women
+model Enterprise {
+  id             Int              @id @default(autoincrement())
+  enterpriseCode String           @unique @map("enterprise_code") // e.g. BLM-E-001
+  name           String?
+  weredaId       Int              @map("wereda_id") @db.SmallInt
+  kebele         String?
+  status         EnterpriseStatus @default(forming)
+  formedAt       DateTime?        @map("formed_at") @db.Date
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  wereda           Wereda             @relation(fields: [weredaId], references: [id])
+  members          Member[]
+  bloomUnit        BloomUnit?
+  coffeeProduction CoffeeProduction[]
+
+  @@index([weredaId])
+  @@map("enterprises")
+  @@schema("enterprise")
+}
+
+/// Links a participant to her enterprise. One enterprise per woman,
+/// one woman per role per enterprise (so at most 3 members).
+model Member {
+  enterpriseId  Int        @map("enterprise_id")
+  participantId Int        @unique @map("participant_id")
+  role          MemberRole
+  joinedAt      DateTime   @default(now()) @map("joined_at") @db.Date
+
+  enterprise  Enterprise  @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+  participant Participant @relation(fields: [participantId], references: [id])
+
+  @@id([enterpriseId, role])
+  @@map("members")
+  @@schema("enterprise")
+}
+
+/// One Bloom Unit per enterprise. Location is filled in at installation.
+model BloomUnit {
+  id           Int        @id @default(autoincrement())
+  unitCode     String     @unique @map("unit_code") // e.g. BLM-U-001
+  enterpriseId Int        @unique @map("enterprise_id")
+  siteName     String?    @map("site_name")
+  latitude     Decimal?   @db.Decimal(9, 6)
+  longitude    Decimal?   @db.Decimal(9, 6)
+  status       UnitStatus @default(pending)
+  installedAt  DateTime?  @map("installed_at") @db.Date
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  enterprise Enterprise @relation(fields: [enterpriseId], references: [id])
+
+  @@map("bloom_units")
+  @@schema("enterprise")
+}
+
+/// Coffee quantity per enterprise per year (kg/year)
+model CoffeeProduction {
+  enterpriseId Int      @map("enterprise_id")
+  year         Int      @db.SmallInt
+  quantityKg   Decimal  @map("quantity_kg") @db.Decimal(10, 2)
+  recordedAt   DateTime @default(now()) @map("recorded_at") @db.Timestamptz
+  notes        String?
+
+  enterprise Enterprise @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
+
+  @@id([enterpriseId, year])
+  @@map("coffee_production")
+  @@schema("enterprise")
+}
