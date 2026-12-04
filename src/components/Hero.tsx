@@ -46,7 +46,7 @@ export const Hero = () => {
       <div className="container-bloom flex flex-1 items-center pb-10 pt-24 md:pb-16 md:pt-32">
         <div className="max-w-2xl">
           <h1
-            className="animate-rise text-[2.6rem] font-semibold leading-[1.04] sm:text-6xl lg:text-7xl"
+            className="animate-rise text-[2.35rem] font-semibold leading-[1.08] sm:text-[3.4rem] lg:text-[4.2rem]"
             style={{ animationDelay: "0.1s" }}
           >
             Empowering Women to Transform Ethiopia’s Coffee Future.

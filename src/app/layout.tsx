@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Karla, Libre_Baskerville } from "next/font/google";
 import { Providers } from "./providers";
 import "@/index.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" });
+const karla = Karla({ subsets: ["latin"], variable: "--font-karla", display: "swap" });
+const baskerville = Libre_Baskerville({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-baskerville",
+  display: "swap",
+});
 
 const title = "Project BLOOM | Empowering Ethiopian Coffee Communities";
 
@@ -43,7 +49,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="en" className={`${karla.variable} ${baskerville.variable}`}>
       <body>
         <Providers>{children}</Providers>
       </body>
