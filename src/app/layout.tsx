@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Karla, Libre_Baskerville } from "next/font/google";
 import { Providers } from "./providers";
+import { SITE } from "@/lib/site";
 import "@/index.css";
 
 const karla = Karla({ subsets: ["latin"], variable: "--font-karla", display: "swap" });
@@ -12,39 +13,55 @@ const baskerville = Libre_Baskerville({
   display: "swap",
 });
 
-const title = "Project BLOOM | Empowering Ethiopian Coffee Communities";
-
 export const metadata: Metadata = {
-  metadataBase: new URL("https://bloom-proj-three.vercel.app"),
-  title,
-  description:
-    "Project BLOOM empowers young women in Ethiopian coffee communities through innovative Bloom Units combining solar power, mechanized processing, and biogas technology.",
+  metadataBase: new URL(SITE.url),
+  title: { default: SITE.title, template: `%s | ${SITE.name}` },
+  description: SITE.description,
+  applicationName: SITE.name,
   keywords: [
-    "Ethiopian coffee",
-    "women empowerment",
-    "solar energy",
-    "coffee processing",
-    "sustainable agriculture",
+    "Project BLOOM",
     "Bloom Unit",
-    "coffee farming",
-    "social impact",
+    "Ethiopian coffee",
+    "women empowerment Ethiopia",
+    "Sheka Zone",
+    "Tello",
+    "Anderacha",
+    "solar coffee pulper",
+    "biogas",
+    "coffee processing",
+    "women-led enterprises",
+    "Proud Coffee Women",
+    "productive use of energy",
   ],
-  authors: [{ name: "Project BLOOM" }],
-  icons: { icon: "/logo.png" },
+  authors: [{ name: SITE.name, url: SITE.url }],
+  creator: SITE.name,
+  publisher: SITE.name,
+  category: "nonprofit",
+  alternates: { canonical: "/" },
   openGraph: {
-    title,
-    description:
-      "Empowering young women in Ethiopian coffee communities through innovative Bloom Units combining solar power, mechanized processing, and biogas technology.",
-    images: ["/logo.png"],
-    url: "https://bloom-proj-three.vercel.app",
     type: "website",
+    siteName: SITE.name,
+    locale: SITE.locale,
+    url: "/",
+    title: SITE.title,
+    description: SITE.description,
   },
   twitter: {
     card: "summary_large_image",
-    title,
-    description:
-      "Empowering young women in Ethiopian coffee communities through solar-powered coffee processing technology.",
+    title: SITE.title,
+    description: SITE.description,
   },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: SITE.themeColor,
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

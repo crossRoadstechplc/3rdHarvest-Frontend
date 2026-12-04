@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { LoginForm } from "./LoginForm";
 
-export const metadata: Metadata = { title: "Admin login | Project BLOOM", robots: { index: false } };
+export const metadata: Metadata = { title: "Admin login", robots: { index: false, follow: false } };
 
 export default function LoginPage() {
   return (

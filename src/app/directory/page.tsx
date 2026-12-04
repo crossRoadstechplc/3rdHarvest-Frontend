@@ -8,10 +8,15 @@ import { UnitsExplorer } from "./UnitsExplorer";
 // Admin edits should show up straight away.
 export const dynamic = "force-dynamic";
 
+const description =
+  "Explore every Bloom Unit across Tello and Anderacha weredas in Sheka Zone, Ethiopia: where each solar-powered coffee processing unit is, its status, and how much coffee it handles.";
+
 export const metadata: Metadata = {
-  title: "Bloom Unit Map | Project BLOOM",
-  description:
-    "Every Bloom Unit across Tello and Anderacha weredas, Sheka Zone: where it is, its team, and how much coffee it processes.",
+  title: "Bloom Unit Map",
+  description,
+  alternates: { canonical: "/directory" },
+  openGraph: { url: "/directory", title: "Bloom Unit Map | Project BLOOM", description },
+  twitter: { title: "Bloom Unit Map | Project BLOOM", description },
 };
 
 const fmt = new Intl.NumberFormat("en-US");

@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/admin/session";
 import { logout } from "../login/actions";
 import { AdminNav } from "./AdminNav";
 
-export const metadata: Metadata = { title: "Admin | Project BLOOM", robots: { index: false } };
+export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
