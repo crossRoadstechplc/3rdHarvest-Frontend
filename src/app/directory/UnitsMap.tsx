@@ -2,7 +2,7 @@
 
 import "leaflet/dist/leaflet.css";
 import { useEffect } from "react";
-import { Circle, CircleMarker, MapContainer, TileLayer, Tooltip, useMap } from "react-leaflet";
+import { CircleMarker, MapContainer, Polygon, TileLayer, Tooltip, useMap } from "react-leaflet";
 import type { PublicUnit } from "@/lib/directory";
 import type { Area } from "@/lib/places";
 import { STATUS, formatDate, kgFmt } from "./status";
@@ -48,10 +48,9 @@ export default function UnitsMap({
         className="bloom-tiles"
       />
 
-      <Circle
-        center={area.center}
-        radius={area.radiusKm * 1000}
-        pathOptions={{ color: "#1c3b2b", weight: 1.5, dashArray: "6 6", fillColor: "#3f7a57", fillOpacity: 0.05 }}
+      <Polygon
+        positions={area.outline}
+        pathOptions={{ color: "#1c3b2b", weight: 1.25, opacity: 0.55, dashArray: "4 6", fillColor: "#3f7a57", fillOpacity: 0.06 }}
         interactive={false}
       />
       <Camera units={units} focus={focus} area={area} />
@@ -124,13 +123,10 @@ export default function UnitsMap({
 
 function Camera({ units, focus, area }: { units: PublicUnit[]; focus: string | null; area: Area }) {
   const map = useMap();
-  // Fit the whole wereda (area circle + every unit) once the map mounts.
+  // Fit the whole wereda (outline + every unit) once the map mounts.
   useEffect(() => {
-    const dLat = area.radiusKm / 110.6;
-    const dLng = area.radiusKm / (111.3 * Math.cos((area.center[0] * Math.PI) / 180));
     const pts: [number, number][] = [
-      [area.center[0] - dLat, area.center[1] - dLng],
-      [area.center[0] + dLat, area.center[1] + dLng],
+      ...area.outline,
       ...units.filter((u) => u.lat !== null && u.lng !== null).map((u) => [u.lat!, u.lng!] as [number, number]),
     ];
     // wait a frame so the container has its final size before fitting

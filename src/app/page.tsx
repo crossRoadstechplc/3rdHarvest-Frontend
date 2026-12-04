@@ -9,6 +9,7 @@ import { MapTeaser } from "@/components/MapTeaser";
 import { Impact } from "@/components/Impact";
 import { PCW } from "@/components/PCW";
 import { Partners } from "@/components/Partners";
+import { IconReveal } from "@/components/site/IconReveal";
 
 export default function HomePage() {
   return (
@@ -27,6 +28,7 @@ export default function HomePage() {
         <Partners />
       </main>
       <SiteFooter />
+      <IconReveal />
     </div>
   );
 }

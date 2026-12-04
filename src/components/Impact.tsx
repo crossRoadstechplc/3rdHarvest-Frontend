@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Clock, TrendingUp, Users } from "lucide-react";
 import { SectionHeader } from "@/components/site/SectionHeader";
+import { CountUp } from "@/components/site/CountUp";
 
 const metrics = [
   {
@@ -17,17 +18,14 @@ const metrics = [
   },
   {
     icon: Users,
-    value: "1,500",
-    label: "Direct Participants",
-    description: "Young women organized into Bloom Teams receiving equipment and training.",
+    value: "7,000+",
+    label: "Secondary Beneficiaries",
+    description:
+      "Family members, neighbors, and local producers reached through shared training, cleaner energy access, and improved market linkages.",
   },
 ];
 
 const beyond = [
-  {
-    value: "7,000+",
-    text: "Secondary beneficiaries including family members, neighbors, and local producers through shared training, cleaner energy access, and improved market linkages.",
-  },
   {
     value: "100%",
     text: "Firewood replaced by clean biogas in participating households, reducing smoke-related health risks and lowering deforestation pressure.",
@@ -70,7 +68,9 @@ export const Impact = () => {
                     <Icon className="size-6" />
                   </div>
                   <div>
-                    <p className="font-serif text-3xl font-semibold text-forest">{m.value}</p>
+                    <p className="font-serif text-3xl font-semibold text-forest">
+                      <CountUp value={m.value} />
+                    </p>
                     <p className="mt-1 font-semibold text-forest">{m.label}</p>
                     <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{m.description}</p>
                   </div>
@@ -85,10 +85,12 @@ export const Impact = () => {
           <div className="absolute -right-20 -top-20 size-80 rounded-full bg-gold/15 blur-3xl" aria-hidden />
           <div className="relative">
             <h3 className="text-3xl font-semibold">Beyond the Numbers</h3>
-            <div className="mt-10 grid gap-10 md:grid-cols-3">
+            <div className="mt-10 grid gap-10 md:grid-cols-2">
               {beyond.map((b) => (
                 <div key={b.value} className="border-t border-white/15 pt-6">
-                  <p className="font-serif text-5xl font-semibold text-gold">{b.value}</p>
+                  <p className="font-serif text-5xl font-semibold text-gold">
+                    <CountUp value={b.value} />
+                  </p>
                   <p className="mt-4 leading-relaxed text-white/75">{b.text}</p>
                 </div>
               ))}

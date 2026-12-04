@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { CountUp } from "@/components/site/CountUp";
 import { getPublicUnits } from "@/lib/directory";
 import { UnitsExplorer } from "./UnitsExplorer";
 
@@ -49,7 +50,9 @@ export default async function DirectoryPage() {
             {stats.map((s) => (
               <div key={s.label} className="bg-forest-deep/80 p-5 lg:p-6">
                 <dt className="text-sm text-white/60">{s.label}</dt>
-                <dd className="mt-1 font-serif text-3xl font-semibold text-white lg:text-4xl">{s.value}</dd>
+                <dd className="mt-1 font-serif text-3xl font-semibold text-white lg:text-4xl">
+                  <CountUp value={s.value} />
+                </dd>
               </div>
             ))}
           </dl>

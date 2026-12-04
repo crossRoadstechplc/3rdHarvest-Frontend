@@ -15,7 +15,7 @@ import { config } from "dotenv";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, Prisma, type UnitStatus, type EnterpriseStatus } from "../src/generated/prisma/client";
-import { AREAS } from "../src/lib/places";
+import { AREAS, insideOutline, type Area, type LatLng } from "../src/lib/places";
 
 config({ path: ".env.local", quiet: true });
 config({ quiet: true });
@@ -46,23 +46,52 @@ const date = (from: string, to: string) => {
 };
 const distKm = (a: [number, number], b: [number, number]) =>
   Math.hypot((a[0] - b[0]) * 110.6, (a[1] - b[1]) * 111.3 * Math.cos((a[0] * Math.PI) / 180));
-/** kebele centres spread over the whole area, kept apart from each other */
-const spreadPoints = (center: [number, number], radiusKm: number, n: number) => {
-  const pts: [number, number][] = [];
-  let minGap = radiusKm * 0.55;
+/** standard normal sample */
+const gauss = () => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+/** uniform random point inside a wereda outline */
+const randomInside = (area: Area): LatLng => {
+  const lats = area.outline.map((p) => p[0]), lngs = area.outline.map((p) => p[1]);
+  const [la0, la1, ln0, ln1] = [Math.min(...lats), Math.max(...lats), Math.min(...lngs), Math.max(...lngs)];
+  for (;;) {
+    const p: LatLng = [la0 + rand() * (la1 - la0), ln0 + rand() * (ln1 - ln0)];
+    if (insideOutline(p, area.outline)) return p;
+  }
+};
+type Village = { name: string; at: LatLng; weight: number; sigmaKm: number; stretch: number; angle: number };
+/**
+ * Kebele "villages" spread over the wereda, kept apart, each with its own size
+ * and shape: some big and busy, some small, many stretched along a ridge or road.
+ */
+const makeVillages = (area: Area, n: number): Village[] => {
+  const pts: LatLng[] = [];
+  let minGap = area.radiusKm * 0.55;
   while (pts.length < n) {
     for (let tries = 0; tries < 400 && pts.length < n; tries++) {
-      const p = near(center, radiusKm * 0.88);
+      const p = randomInside(area);
       if (pts.every((q) => distKm(p, q) >= minGap)) pts.push(p);
     }
     minGap *= 0.85; // relax if the area is full
   }
-  return pts;
+  return pts.map((at, i) => ({
+    name: `Kebele ${pad(i + 1, 2)}`,
+    at,
+    weight: 0.25 + Math.pow(rand(), 2) * 3, // a few busy kebeles, many quiet ones
+    sigmaKm: 0.7 + rand() * 1.6,
+    stretch: 1 + rand() * 1.6,
+    angle: rand() * Math.PI,
+  }));
 };
-/** random point within `km` of [lat, lng] */
-const near = ([lat, lng]: [number, number], km: number): [number, number] => {
-  const r = km * Math.sqrt(rand()), a = rand() * 2 * Math.PI;
-  return [lat + (r * Math.cos(a)) / 110.6, lng + (r * Math.sin(a)) / (111.3 * Math.cos((lat * Math.PI) / 180))];
+/** a farm near its village: an elongated cluster, kept inside the wereda */
+const farmNear = (v: Village, area: Area): LatLng => {
+  if (rand() < 0.07) return randomInside(area); // the odd remote farm
+  for (let tries = 0; tries < 60; tries++) {
+    const a = gauss() * v.sigmaKm * v.stretch, b = (gauss() * v.sigmaKm) / v.stretch;
+    const east = a * Math.cos(v.angle) - b * Math.sin(v.angle);
+    const north = a * Math.sin(v.angle) + b * Math.cos(v.angle);
+    const p: LatLng = [v.at[0] + north / 110.6, v.at[1] + east / (111.3 * Math.cos((v.at[0] * Math.PI) / 180))];
+    if (insideOutline(p, area.outline)) return p;
+  }
+  return v.at;
 };
 const pad = (n: number, w: number) => String(n).padStart(w, "0");
 
@@ -103,17 +132,14 @@ async function main() {
     if (args.includes("--clear")) return;
 
     const participants: Prisma.ParticipantCreateManyInput[] = [];
-    const groups: { weredaId: number; kebele: string; kebeleAt: [number, number]; memberIdx: number[] }[] = [];
+    const groups: { area: Area; weredaId: number; kebele: string; village: Village; memberIdx: number[] }[] = [];
     const usedFans = new Set<string>();
     let pNo = 0;
 
     for (const area of AREAS) {
-      const kebeles = spreadPoints(area.center, area.radiusKm, KEBELES_PER_WEREDA).map((at, i) => ({
-        name: `Kebele ${pad(i + 1, 2)}`,
-        at,
-      }));
+      const kebeles = makeVillages(area, KEBELES_PER_WEREDA);
       for (let g = 0; g < ENTERPRISES_PER_WEREDA[area.weredaId]; g++) {
-        const keb = pick(kebeles);
+        const keb = weighted(kebeles.map((k) => [k, k.weight] as [Village, number]));
         const memberIdx: number[] = [];
         for (let m = 0; m < 3; m++) {
           let fan: string;
@@ -136,7 +162,7 @@ async function main() {
             registeredAt: date("2026-01-10", "2026-02-28"),
           });
         }
-        groups.push({ weredaId: area.weredaId, kebele: keb.name, kebeleAt: keb.at, memberIdx });
+        groups.push({ area, weredaId: area.weredaId, kebele: keb.name, village: keb, memberIdx });
       }
     }
 
@@ -177,16 +203,11 @@ async function main() {
 
     await db.bloomUnit.createMany({
       data: plan.map(({ g, n, unitStatus, installedAt }, i) => {
-        // farms scatter up to ~4 km from the kebele centre, kept inside the wereda
-        const area = AREAS.find((a) => a.weredaId === g.weredaId)!;
-        let at: [number, number] | null = null;
-        if (unitStatus !== "pending") {
-          do at = near(g.kebeleAt, 4); while (distKm(at, area.center) > area.radiusKm * 0.97);
-        }
+        const at = unitStatus === "pending" ? null : farmNear(g.village, g.area);
         return {
           unitCode: `BLM-U-${pad(n, 3)}`,
           enterpriseId: eIds[i],
-          siteName: `${g.kebele}, ${AREAS.find((a) => a.weredaId === g.weredaId)!.name}`,
+          siteName: `${g.kebele}, ${g.area.name}`,
           latitude: at ? at[0].toFixed(6) : null,
           longitude: at ? at[1].toFixed(6) : null,
           status: unitStatus,

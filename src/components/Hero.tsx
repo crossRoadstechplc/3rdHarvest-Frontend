@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Map } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CountUp } from "@/components/site/CountUp";
 
 const images = ["/hero0.webp", "/hero2.webp", "/hero3.webp", "/hero4.webp"];
 
 const stats = [
-  { value: "1,500", label: "young women" },
-  { value: "500", label: "Bloom Teams & Units" },
-  { value: "2", label: "weredas in Sheka Zone" },
+  { value: 1500, label: "young women" },
+  { value: 500, label: "Bloom Teams & Units" },
+  { value: 2, label: "weredas in Sheka Zone" },
 ];
 
 export const Hero = () => {
@@ -82,7 +83,9 @@ export const Hero = () => {
         <div className="container-bloom grid grid-cols-3 divide-x divide-white/15">
           {stats.map((s) => (
             <div key={s.label} className="py-5 pr-4 first:pl-0 [&:not(:first-child)]:pl-4 md:py-7 md:[&:not(:first-child)]:pl-8">
-              <p className="font-serif text-2xl font-semibold md:text-4xl">{s.value}</p>
+              <p className="font-serif text-2xl font-semibold md:text-4xl">
+                <CountUp value={s.value} duration={s.value < 10 ? 900 : 1600} />
+              </p>
               <p className="mt-1 text-xs text-white/65 md:text-sm">{s.label}</p>
             </div>
           ))}
