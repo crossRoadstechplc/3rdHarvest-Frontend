@@ -43,7 +43,6 @@ export const About = () => {
                   <Icon className="size-6" />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold tracking-[0.16em] text-muted-foreground">0{i + 1}</p>
                   <h3 className="mt-1 text-2xl font-semibold text-forest">{p.title}</h3>
                   <p className="mt-3 leading-relaxed text-muted-foreground">{p.body}</p>
                 </div>
