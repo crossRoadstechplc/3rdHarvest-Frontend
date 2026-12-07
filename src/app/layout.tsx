@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Karla, Libre_Baskerville } from "next/font/google";
 import { Providers } from "./providers";
 import { SITE } from "@/lib/site";
+import { MaintenancePreviewBanner } from "@/components/site/MaintenancePreviewBanner";
 import "@/index.css";
 
 const karla = Karla({ subsets: ["latin"], variable: "--font-karla", display: "swap" });
@@ -68,7 +69,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${karla.variable} ${baskerville.variable}`}>
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <MaintenancePreviewBanner />
+        </Providers>
       </body>
     </html>
   );

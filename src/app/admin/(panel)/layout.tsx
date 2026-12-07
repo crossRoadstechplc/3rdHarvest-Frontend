@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/session";
+import { getSiteStatus } from "@/lib/maintenance";
 import { logout } from "../login/actions";
 import { AdminNav } from "./AdminNav";
 
@@ -8,6 +9,7 @@ export const metadata: Metadata = { title: "Admin", robots: { index: false, foll
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
+  const { maintenance } = await getSiteStatus({ fresh: true });
   return (
     <div className="min-h-screen bg-neutral-50">
       <header className="sticky top-0 z-20 border-b border-neutral-200 bg-[var(--bloomGreen)] text-white">
@@ -27,6 +29,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
         </div>
       </header>
+      {maintenance && (
+        <div className="border-b border-amber-200 bg-amber-50 text-sm text-amber-900">
+          <div className="mx-auto flex max-w-[100rem] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 md:px-8">
+            <span className="font-semibold">Maintenance mode is on.</span>
+            <span>Visitors see the “under construction” page.</span>
+            <Link href="/admin/site" className="font-medium underline underline-offset-2">
+              Change
+            </Link>
+          </div>
+        </div>
+      )}
       <main className="mx-auto max-w-[100rem] px-4 py-8 md:px-8">{children}</main>
     </div>
   );

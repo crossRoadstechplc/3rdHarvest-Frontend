@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: "/directory" },
   openGraph: { url: "/directory", title: "Bloom Unit Map | Project BLOOM", description },
-  twitter: { title: "Bloom Unit Map | Project BLOOM", description },
+  twitter: { card: "summary_large_image", title: "Bloom Unit Map | Project BLOOM", description },
 };
 
 const fmt = new Intl.NumberFormat("en-US");

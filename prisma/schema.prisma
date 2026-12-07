@@ -19,7 +19,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["registry", "enterprise"]
+  schemas  = ["registry", "enterprise", "site"]
 }
 
 // ---------------------------------------------------------------------------
@@ -178,4 +178,17 @@ model CoffeeProduction {
   @@id([enterpriseId, year])
   @@map("coffee_production")
   @@schema("enterprise")
+}
+
+// ---------------------------------------------------------------------------
+// SITE: public-site switches set from the admin area (a single row, id = 1)
+// ---------------------------------------------------------------------------
+model SiteSettings {
+  id          Int      @id @default(1) @db.SmallInt
+  maintenance Boolean  @default(false) // true: visitors see the maintenance page
+  message     String? // optional note shown on the maintenance page
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("settings")
+  @@schema("site")
 }
