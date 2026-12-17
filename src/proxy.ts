@@ -67,7 +67,8 @@ export const config = {
     "/admin",
     "/admin/:path*",
     // Public pages. Skips Next internals, API routes, files with an extension
-    // (images, robots.txt, sitemap.xml…) and the generated icons and share images.
-    "/((?!_next/|api/|admin|icon|apple-icon|.*opengraph-image|.*\\.).*)",
+    // (images, robots.txt, sitemap.xml…), the generated icons and share images,
+    // and gallery photo files.
+    "/((?!_next/|api/|admin|icon|apple-icon|gallery/photo/|.*opengraph-image|.*\\.).*)",
   ],
 };

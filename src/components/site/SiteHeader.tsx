@@ -13,6 +13,7 @@ const links = [
   { href: "/#impact", label: "Impact" },
   { href: "/#pcw", label: "PCW" },
   { href: "/#partners", label: "Partners" },
+  { href: "/gallery", label: "Gallery" },
 ];
 
 /**
@@ -82,7 +83,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
       <div
         className={cn(
           "overflow-hidden transition-[max-height] duration-300 lg:hidden",
-          open ? "max-h-[28rem]" : "max-h-0",
+          open ? "max-h-[32rem]" : "max-h-0",
         )}
       >
         <nav className="container-bloom flex flex-col gap-1 pb-6 pt-2" aria-label="Main mobile">

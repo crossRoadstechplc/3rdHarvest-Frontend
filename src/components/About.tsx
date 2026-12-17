@@ -1,4 +1,5 @@
-import { Sprout, Users, Zap } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Images, Sprout, Users, Zap } from "lucide-react";
 import { SectionHeader } from "@/components/site/SectionHeader";
 
 const pillars = [
@@ -32,6 +33,21 @@ export const About = () => {
             coffee-growing highlands through clean energy, value addition processing, and sustainable livelihood
             opportunities.
           </SectionHeader>
+          <Link
+            href="/gallery"
+            className="group mt-8 flex items-center gap-4 rounded-2xl border border-forest/10 bg-sand/60 p-4 pr-5 transition-colors hover:bg-sand"
+          >
+            <span className="icon-tile bg-forest text-gold">
+              <Images className="size-5" />
+            </span>
+            <span className="flex-1">
+              <span className="block font-semibold text-forest">See it with your own eyes</span>
+              <span className="block text-sm text-muted-foreground">
+                Photos from the highlands of Sheka, where the change is happening.
+              </span>
+            </span>
+            <ArrowRight className="size-5 shrink-0 text-forest transition-transform group-hover:translate-x-1" />
+          </Link>
         </div>
 
         <ol className="space-y-5">

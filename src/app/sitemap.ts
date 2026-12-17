@@ -18,5 +18,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
       images: [`${SITE.url}/directory/opengraph-image`],
     },
+    {
+      url: `${SITE.url}/gallery`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
   ];
 }

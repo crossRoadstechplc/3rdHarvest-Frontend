@@ -10,6 +10,7 @@ const more = [
   { href: "/#pcw", label: "PCW label" },
   { href: "/#partners", label: "Partners" },
   { href: "/directory", label: "Bloom Unit map" },
+  { href: "/gallery", label: "Gallery" },
 ];
 
 export function SiteFooter() {

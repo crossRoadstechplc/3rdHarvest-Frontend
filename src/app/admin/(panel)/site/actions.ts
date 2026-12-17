@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { GALLERY_TAG } from "@/lib/gallery";
 import { requireAdmin } from "@/lib/admin/session";
 import { setSiteStatus } from "@/lib/maintenance";
 import type { ActionState } from "@/lib/admin/validation";
@@ -29,4 +30,11 @@ export async function updateSiteStatus(_prev: ActionState, fd: FormData): Promis
       ? "Maintenance mode is on. Visitors now see the maintenance page."
       : "The site is live again.",
   };
+}
+
+/** Re-read the Google Drive gallery folder now instead of waiting up to an hour. */
+export async function refreshGallery() {
+  await requireAdmin();
+  updateTag(GALLERY_TAG);
+  revalidatePath("/gallery");
 }

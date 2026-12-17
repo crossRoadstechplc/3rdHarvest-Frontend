@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { BookOpen, Coins, Crown, Handshake, Sprout, Wrench } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, BookOpen, Coins, Crown, Handshake, Images, Sprout, Wrench } from "lucide-react";
 import { SectionHeader } from "@/components/site/SectionHeader";
 
 const roles = [
@@ -108,6 +109,25 @@ export const Teams = () => {
             </div>
           ))}
         </dl>
+
+        {/* Gallery call-out */}
+        <Link
+          href="/gallery"
+          className="group relative mt-10 flex flex-col gap-6 overflow-hidden rounded-[1.75rem] bg-forest-deep p-8 text-white md:flex-row md:items-center md:justify-between md:p-10"
+        >
+          <div className="grain absolute inset-0 opacity-70" aria-hidden />
+          <div className="absolute -right-20 -top-20 size-72 rounded-full bg-gold/20 blur-3xl" aria-hidden />
+          <div className="relative max-w-xl">
+            <h3 className="text-2xl font-semibold md:text-3xl">Meet the women behind every cup</h3>
+            <p className="mt-3 text-white/70">
+              From training days to the first pulped cherries, see the Bloom Teams at work in their communities.
+            </p>
+          </div>
+          <span className="relative inline-flex items-center gap-2 self-start rounded-full bg-gold px-6 py-3 font-semibold text-coffee transition-colors group-hover:bg-[#e0b96c] md:self-auto">
+            <Images className="size-4" /> View the gallery
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </Link>
       </div>
     </section>
   );
