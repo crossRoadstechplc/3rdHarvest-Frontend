@@ -63,6 +63,24 @@ model Participant {
   weredaId        Int               @map("wereda_id") @db.SmallInt
   kebele          String?
   status          ParticipantStatus @default(registered)
+
+  // Household survey (registration list). Text as recorded; `source` says where
+  // each record came from, `dataIssues` lists anything to check or correct.
+  age                     Int?     @db.SmallInt // age at registration, when no date of birth is known
+  sex                     String?
+  relationshipToHead      String?  @map("relationship_to_head") // Wife, Daughter, Sister, Relative
+  education               String? // No schooling, Primary, Secondary, Tertiary
+  maritalStatus           String?  @map("marital_status")
+  householdResponsibility String?  @map("household_responsibility")
+  incomeSource            String?  @map("income_source")
+  energySource            String?  @map("energy_source") // survey "electricity source": Firewood, Electricity, Solar…
+  populationComposition   String?  @map("population_composition") // e.g. Person with disability
+  landSizeHa              Decimal? @map("land_size_ha") @db.Decimal(6, 2)
+  settlement              String? // Rural / Urban
+  phoneAsListed           String?  @map("phone_as_listed") // original number when it isn't a valid phone
+  dataIssues              String[] @default([]) @map("data_issues")
+  source                  String? // e.g. "Anderacha list 2026, Gemadro group 12, No. 470"
+
   registeredAt    DateTime          @default(now()) @map("registered_at") @db.Timestamptz
   updatedAt       DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -130,18 +148,19 @@ model Enterprise {
   @@schema("enterprise")
 }
 
-/// Links a participant to her enterprise. One enterprise per woman,
-/// one woman per role per enterprise (so at most 3 members).
+/// Links a participant to her enterprise. One enterprise per woman, at most
+/// 3 women per enterprise (SQL trigger), each role held by at most one of them.
 model Member {
-  enterpriseId  Int        @map("enterprise_id")
-  participantId Int        @unique @map("participant_id")
-  role          MemberRole
-  joinedAt      DateTime   @default(now()) @map("joined_at") @db.Date
+  participantId Int         @id @map("participant_id")
+  enterpriseId  Int         @map("enterprise_id")
+  role          MemberRole? // null until the group's roles are assigned
+  joinedAt      DateTime    @default(now()) @map("joined_at") @db.Date
 
   enterprise  Enterprise  @relation(fields: [enterpriseId], references: [id], onDelete: Cascade)
   participant Participant @relation(fields: [participantId], references: [id])
 
-  @@id([enterpriseId, role])
+  @@unique([enterpriseId, role])
+  @@index([enterpriseId])
   @@map("members")
   @@schema("enterprise")
 }

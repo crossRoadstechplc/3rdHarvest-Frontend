@@ -44,6 +44,7 @@ export function dbErrorMessage(error: unknown): string {
   }
   const msg = error instanceof Error ? error.message : String(error);
   if (msg.includes("not in the same wereda")) return "All members must be from the enterprise's wereda.";
+  if (msg.includes("already has 3 members")) return "This enterprise already has 3 members.";
   if (msg.includes("fayda_id_format")) return "Fayda FAN must be 16 digits.";
   if (msg.includes("phone_format")) return "Phone number format is invalid.";
   if (msg.includes("installed_has_location")) return "An installed unit needs latitude, longitude and install date.";

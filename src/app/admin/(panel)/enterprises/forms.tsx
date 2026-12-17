@@ -3,6 +3,7 @@
 import { useActionState, useMemo, useState } from "react";
 import { Field, FormAlert, SelectField, SubmitButton, useRemountKey } from "@/components/admin/form";
 import { btn, inputClass } from "@/components/admin/ui";
+import { cn } from "@/lib/utils";
 import { ROLES, WEREDAS, type ActionState, type RoleValue } from "@/lib/admin/validation";
 
 type Action = (prev: ActionState, fd: FormData) => Promise<ActionState>;
@@ -142,7 +143,7 @@ export function EnterpriseDetailsForm({
 }
 
 // ---------------------------------------------------------------------------
-// Fill an empty role
+// Add a member (role optional)
 // ---------------------------------------------------------------------------
 export function AddMemberForm({ action, roles, candidates }: { action: Action; roles: RoleValue[]; candidates: Candidate[] }) {
   const [state, formAction] = useActionState(action, {});
@@ -156,7 +157,8 @@ export function AddMemberForm({ action, roles, candidates }: { action: Action; r
   return (
     <form action={formAction} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-[1fr_1fr_2fr]">
-        <SelectField label="Role" name="role" defaultValue={roles[0]}>
+        <SelectField label="Role" name="role" defaultValue="">
+          <option value="">Assign later</option>
           {roles.map((r) => (
             <option key={r} value={r}>
               {ROLES.find((x) => x.value === r)?.label}
@@ -177,6 +179,33 @@ export function AddMemberForm({ action, roles, candidates }: { action: Action; r
       </div>
       <FormAlert state={state} />
       <SubmitButton>Add member</SubmitButton>
+    </form>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Role of one member: saves as soon as it changes
+// ---------------------------------------------------------------------------
+export function MemberRoleForm({ action, role, taken }: { action: Action; role: RoleValue | null; taken: RoleValue[] }) {
+  const [state, formAction, pending] = useActionState(action, {});
+  return (
+    <form action={formAction} className="flex items-center gap-2">
+      <select
+        name="role"
+        aria-label="Role"
+        defaultValue={role ?? ""}
+        disabled={pending}
+        onChange={(e) => e.currentTarget.form?.requestSubmit()}
+        className={cn(inputClass, "w-44 py-1.5")}
+      >
+        <option value="">Not assigned</option>
+        {ROLES.map((r) => (
+          <option key={r.value} value={r.value} disabled={r.value !== role && taken.includes(r.value)}>
+            {r.label}
+          </option>
+        ))}
+      </select>
+      {state.error && <span className="text-xs text-red-700">{state.error}</span>}
     </form>
   );
 }

@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin/session";
 import { ROLES } from "@/lib/admin/validation";
-import { Card, CardTitle, PageHeader, StatusBadge, Table, btn, td, th } from "@/components/admin/ui";
+import { Badge, Card, CardTitle, PageHeader, StatusBadge, Table, btn, td, th } from "@/components/admin/ui";
 import { ConfirmButton } from "@/components/admin/form";
-import { AddMemberForm, CoffeeForm, EnterpriseDetailsForm, UnitForm } from "../forms";
-import { addMember, deleteCoffee, deleteEnterprise, removeMember, saveCoffee, saveUnit, updateEnterprise } from "../actions";
+import { AddMemberForm, CoffeeForm, EnterpriseDetailsForm, MemberRoleForm, UnitForm } from "../forms";
+import { addMember, deleteCoffee, deleteEnterprise, removeMember, saveCoffee, saveUnit, setMemberRole, updateEnterprise } from "../actions";
 import { getCandidates } from "../candidates";
 
 export default async function EnterprisePage(props: PageProps<"/admin/enterprises/[id]">) {
@@ -27,8 +27,13 @@ export default async function EnterprisePage(props: PageProps<"/admin/enterprise
   });
   if (!e) notFound();
 
-  const emptyRoles = ROLES.map((r) => r.value).filter((r) => !e.members.some((m) => m.role === r));
-  const candidates = emptyRoles.length ? await getCandidates(e.weredaId) : [];
+  const takenRoles = e.members.flatMap((m) => (m.role ? [m.role] : []));
+  const emptyRoles = ROLES.map((r) => r.value).filter((r) => !takenRoles.includes(r));
+  const roleOrder = (r: string | null) => (r ? ROLES.findIndex((x) => x.value === r) : ROLES.length);
+  const members = [...e.members].sort(
+    (a, b) => roleOrder(a.role) - roleOrder(b.role) || a.participant.participantCode.localeCompare(b.participant.participantCode),
+  );
+  const candidates = e.members.length < 3 ? await getCandidates(e.weredaId) : [];
   const unit = e.bloomUnit;
 
   return (
@@ -68,40 +73,48 @@ export default async function EnterprisePage(props: PageProps<"/admin/enterprise
               </tr>
             </thead>
             <tbody>
-              {ROLES.map((r) => {
-                const m = e.members.find((x) => x.role === r.value);
-                const p = m?.participant;
+              {members.map((m) => {
+                const p = m.participant;
                 return (
-                  <tr key={r.value}>
-                    <td className={`${td} font-medium`}>{r.label}</td>
-                    {p ? (
-                      <>
-                        <td className={td}>
-                          <Link href={`/admin/participants/${p.id}`} className={btn.link}>
-                            {[p.firstName, p.fatherName, p.grandfatherName].filter(Boolean).join(" ")}
-                          </Link>
-                          <span className="ml-2 text-xs text-neutral-500">{p.participantCode}</span>
-                        </td>
-                        <td className={td}>{p.faydaId ?? "—"}</td>
-                        <td className={td}>{p.phone ?? "—"}</td>
-                        <td className={td}>{p.householdSize ?? "—"}</td>
-                        <td className={`${td} text-right`}>
-                          <form action={removeMember.bind(null, e.id, r.value)}>
-                            <ConfirmButton message={`Remove ${p.firstName} from this enterprise? She goes back to the ungrouped list.`}>Remove</ConfirmButton>
-                          </form>
-                        </td>
-                      </>
-                    ) : (
-                      <td className={`${td} text-neutral-500`} colSpan={5}>
-                        Empty
-                      </td>
-                    )}
+                  <tr key={p.id}>
+                    <td className={td}>
+                      <MemberRoleForm action={setMemberRole.bind(null, e.id, p.id)} role={m.role} taken={takenRoles} />
+                    </td>
+                    <td className={td}>
+                      <Link href={`/admin/participants/${p.id}`} className={btn.link}>
+                        {[p.firstName, p.fatherName, p.grandfatherName].filter(Boolean).join(" ")}
+                      </Link>
+                      <span className="ml-2 text-xs text-neutral-500">{p.participantCode}</span>
+                      {p.dataIssues.length > 0 && (
+                        <span className="ml-2">
+                          <Badge tone="amber">{p.dataIssues.length} to check</Badge>
+                        </span>
+                      )}
+                    </td>
+                    <td className={td}>{p.faydaId ?? "—"}</td>
+                    <td className={td}>{p.phone ?? (p.phoneAsListed ? <span className="text-amber-700">{p.phoneAsListed}?</span> : "—")}</td>
+                    <td className={td}>{p.householdSize ?? "—"}</td>
+                    <td className={`${td} text-right`}>
+                      <form action={removeMember.bind(null, e.id, p.id)}>
+                        <ConfirmButton message={`Remove ${p.firstName} from this enterprise? She goes back to the ungrouped list.`}>Remove</ConfirmButton>
+                      </form>
+                    </td>
                   </tr>
                 );
               })}
+              {Array.from({ length: Math.max(0, 3 - members.length) }, (_, i) => (
+                <tr key={`empty-${i}`}>
+                  <td className={`${td} text-neutral-500`} colSpan={6}>
+                    Empty place
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </Table>
-          {emptyRoles.length > 0 && (
+          {members.some((m) => !m.role) && (
+            <p className="mt-3 text-sm text-neutral-600">Choose a role for each woman: coordinator, lead technician and technician.</p>
+          )}
+          {members.length < 3 && (
             <div className="mt-5 border-t border-neutral-100 pt-5">
               <h3 className="mb-3 text-base">Add a member</h3>
               <AddMemberForm action={addMember.bind(null, e.id)} roles={emptyRoles} candidates={candidates} />

@@ -1,8 +1,8 @@
-import { OG_SIZE, shareCard } from "@/lib/og";
+import { OG_CONTENT_TYPE, OG_SIZE, shareCard } from "@/lib/og";
 
 export const alt = "Project BLOOM: young women in Ethiopia's coffee highlands drying coffee on raised beds";
 export const size = OG_SIZE;
-export const contentType = "image/png";
+export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
   return shareCard({

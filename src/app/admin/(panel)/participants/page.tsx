@@ -15,10 +15,12 @@ export default async function ParticipantsPage(props: PageProps<"/admin/particip
   const wereda = typeof sp.wereda === "string" ? Number(sp.wereda) || undefined : undefined;
   const status = STATUSES.find((s) => s === sp.status);
   const page = Math.max(1, Number(sp.page) || 1);
+  const check = sp.check === "1";
 
   const where: Prisma.ParticipantWhereInput = {
     ...(wereda && { weredaId: wereda }),
     ...(status && { status }),
+    ...(check && { NOT: { dataIssues: { isEmpty: true } } }),
     ...(q && {
       OR: [
         { firstName: { contains: q, mode: "insensitive" } },
@@ -28,6 +30,7 @@ export default async function ParticipantsPage(props: PageProps<"/admin/particip
         { faydaId: { contains: q.replace(/[\s-]/g, "") } },
         { phone: { contains: q.replace(/^0/, "").replace(/\D/g, "") || q } },
         { kebele: { contains: q, mode: "insensitive" } },
+        { phoneAsListed: { contains: q } },
       ],
     }),
   };
@@ -49,6 +52,7 @@ export default async function ParticipantsPage(props: PageProps<"/admin/particip
     if (q) params.set("q", q);
     if (wereda) params.set("wereda", String(wereda));
     if (status) params.set("status", status);
+    if (check) params.set("check", "1");
     if (p > 1) params.set("page", String(p));
     const s = params.toString();
     return `/admin/participants${s ? `?${s}` : ""}`;
@@ -91,8 +95,12 @@ export default async function ParticipantsPage(props: PageProps<"/admin/particip
             </option>
           ))}
         </select>
+        <label className="flex items-center gap-2 px-1 text-sm text-neutral-700">
+          <input type="checkbox" name="check" value="1" defaultChecked={check} className="h-4 w-4 accent-[var(--bloomGreen)]" />
+          Only &ldquo;to check&rdquo;
+        </label>
         <button className={btn.secondary}>Filter</button>
-        {(q || wereda || status) && (
+        {(q || wereda || status || check) && (
           <Link href="/admin/participants" className={`${btn.link} self-center`}>
             Clear
           </Link>
@@ -103,7 +111,7 @@ export default async function ParticipantsPage(props: PageProps<"/admin/particip
 
       {participants.length === 0 ? (
         <EmptyState>
-          {total === 0 && !q && !wereda && !status ? (
+          {total === 0 && !q && !wereda && !status && !check ? (
             <>
               No participants yet.{" "}
               <Link className={btn.link} href="/admin/participants/import">
@@ -141,9 +149,18 @@ export default async function ParticipantsPage(props: PageProps<"/admin/particip
                     {p.participantCode}
                   </Link>
                 </td>
-                <td className={`${td} font-medium`}>{[p.firstName, p.fatherName, p.grandfatherName].filter(Boolean).join(" ")}</td>
+                <td className={`${td} font-medium`}>
+                  {[p.firstName, p.fatherName, p.grandfatherName].filter(Boolean).join(" ")}
+                  {p.dataIssues.length > 0 && (
+                    <span className="ml-2" title={p.dataIssues.join("\n")}>
+                      <Badge tone="amber">{p.dataIssues.length} to check</Badge>
+                    </span>
+                  )}
+                </td>
                 <td className={td}>{p.faydaId ?? <Badge tone="amber">missing</Badge>}</td>
-                <td className={td}>{p.phone ?? <Badge tone="amber">missing</Badge>}</td>
+                <td className={td}>
+                  {p.phone ?? (p.phoneAsListed ? <Badge tone="amber">{p.phoneAsListed}?</Badge> : <Badge tone="amber">missing</Badge>)}
+                </td>
                 <td className={td}>{p.householdSize ?? "—"}</td>
                 <td className={td}>
                   {p.wereda.name}

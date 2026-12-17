@@ -47,7 +47,11 @@ export async function updateParticipant(id: number, _prev: ActionState, fd: Form
   }
 
   try {
-    await db.participant.update({ where: { id }, data: parsed.data });
+    await db.participant.update({
+      where: { id },
+      // A valid phone now replaces the number that was listed incorrectly.
+      data: { ...parsed.data, ...(parsed.data.phone && { phoneAsListed: null }) },
+    });
   } catch (e) {
     return { error: dbErrorMessage(e), values };
   }
@@ -60,6 +64,13 @@ export async function setParticipantWithdrawn(id: number, withdrawn: boolean) {
   const p = await db.participant.findUnique({ where: { id }, include: { membership: true } });
   if (!p || p.membership) return; // members must be removed from the enterprise first
   await db.participant.update({ where: { id }, data: { status: withdrawn ? "withdrawn" : "registered" } });
+  revalidatePath("/admin", "layout");
+}
+
+/** Clear the "to check" list once someone has looked into it. */
+export async function clearDataIssues(id: number) {
+  await requireAdmin();
+  await db.participant.update({ where: { id }, data: { dataIssues: [] } });
   revalidatePath("/admin", "layout");
 }
 

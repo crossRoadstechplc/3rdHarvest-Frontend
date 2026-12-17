@@ -103,12 +103,14 @@ export async function updateEnterprise(id: number, _prev: ActionState, fd: FormD
 
 export async function addMember(enterpriseId: number, _prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
-  const role = ROLES.find((r) => r.value === str(fd, "role"))?.value;
+  const roleRaw = str(fd, "role");
+  const role = roleRaw ? ROLES.find((r) => r.value === roleRaw)?.value : null;
   const participantId = Number(str(fd, "participantId"));
-  if (!role || !participantId) return { error: "Choose a role and a participant." };
+  if (role === undefined || !participantId) return { error: "Choose a participant." };
 
-  const e = await db.enterprise.findUnique({ where: { id: enterpriseId } });
+  const e = await db.enterprise.findUnique({ where: { id: enterpriseId }, include: { _count: { select: { members: true } } } });
   if (!e) return { error: "Enterprise not found." };
+  if (e._count.members >= 3) return { error: "This enterprise already has 3 members." };
   const problem = await checkCandidates([participantId], e.weredaId);
   if (problem) return { error: problem };
 
@@ -125,13 +127,28 @@ export async function addMember(enterpriseId: number, _prev: ActionState, fd: Fo
   return { ok: true, message: "Member added." };
 }
 
-export async function removeMember(enterpriseId: number, role: RoleValue) {
+/** Give a member a role, or clear it ("" = not assigned). */
+export async function setMemberRole(enterpriseId: number, participantId: number, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const roleRaw = str(fd, "role");
+  const role = roleRaw ? ROLES.find((r) => r.value === roleRaw)?.value : null;
+  if (role === undefined) return { error: "Unknown role." };
+  try {
+    await db.member.update({ where: { participantId, enterpriseId }, data: { role } });
+  } catch (err) {
+    return { error: dbErrorMessage(err) };
+  }
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Role saved." };
+}
+
+export async function removeMember(enterpriseId: number, participantId: number) {
   await requireAdmin();
   await db.$transaction(async (tx) => {
-    const m = await tx.member.findUnique({ where: { enterpriseId_role: { enterpriseId, role } } });
-    if (!m) return;
-    await tx.member.delete({ where: { enterpriseId_role: { enterpriseId, role } } });
-    await tx.participant.update({ where: { id: m.participantId }, data: { status: "registered" } });
+    const m = await tx.member.findUnique({ where: { participantId } });
+    if (!m || m.enterpriseId !== enterpriseId) return;
+    await tx.member.delete({ where: { participantId } });
+    await tx.participant.update({ where: { id: participantId }, data: { status: "registered" } });
     await syncFormationStatus(tx, enterpriseId);
   });
   revalidatePath("/admin", "layout");

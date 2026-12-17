@@ -1,10 +1,16 @@
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SITE } from "@/lib/site";
 import { ogFonts } from "@/lib/og-fonts";
 
 export const OG_SIZE = { width: 1200, height: 630 };
+export const OG_CONTENT_TYPE = "image/jpeg";
+
+// WhatsApp drops link previews whose image is over ~300 KB, and a photo card
+// as PNG is well over 1 MB, so cards are re-encoded as JPEG.
+const JPEG_QUALITY = 78;
 
 // Paths stay scoped to fixed folders so the build only traces those files.
 const photoData = async (file: string) =>
@@ -30,7 +36,7 @@ export async function shareCard({
   const [bg, logo, fonts] = await Promise.all([photoData(photo), logoData(), ogFonts()]);
   const host = new URL(SITE.url).host;
 
-  return new ImageResponse(
+  const png = new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", color: "#fff", fontFamily: "Karla" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -91,4 +97,10 @@ export async function shareCard({
     ),
     { ...OG_SIZE, fonts },
   );
+  const jpeg = await sharp(Buffer.from(await png.arrayBuffer()))
+    .jpeg({ quality: JPEG_QUALITY, mozjpeg: true, chromaSubsampling: "4:2:0" })
+    .toBuffer();
+  return new Response(new Uint8Array(jpeg), {
+    headers: { "Content-Type": OG_CONTENT_TYPE },
+  });
 }
